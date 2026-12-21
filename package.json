@@ -6,7 +6,7 @@
     "start": "vinext start",
     "dev": "next dev --webpack",
     "build": "vite build",
-    "deploy:worker": "vinext-cloudflare deploy",
+    "deploy:worker": "contentlayer build && vinext-cloudflare deploy",
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "eslint app components layouts scripts",
     "prettier": "prettier --write .",

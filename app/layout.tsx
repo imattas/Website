@@ -20,12 +20,43 @@ export const metadata: Metadata = {
     template: `%s | ${siteMetadata.title}`,
   },
   description: siteMetadata.description,
+  applicationName: siteMetadata.title,
+  creator: siteMetadata.author,
+  publisher: siteMetadata.author,
+  category: 'technology',
+  icons: {
+    icon: [
+      { url: '/static/images/portfolio-icon.svg', type: 'image/svg+xml' },
+      {
+        url: '/static/favicons/favicon-32x32.png',
+        sizes: '32x32',
+        type: 'image/png',
+      },
+      {
+        url: '/static/favicons/favicon-16x16.png',
+        sizes: '16x16',
+        type: 'image/png',
+      },
+    ],
+    apple: '/static/favicons/apple-touch-icon.png',
+    shortcut: '/static/favicons/favicon.ico',
+  },
+  manifest: '/static/favicons/site.webmanifest',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#171717' },
+  ],
   openGraph: {
     title: siteMetadata.title,
     description: siteMetadata.description,
     url: './',
     siteName: siteMetadata.title,
-    images: [siteMetadata.socialBanner],
+    images: [
+      {
+        url: siteMetadata.socialBanner,
+        alt: `${siteMetadata.author} — security research and software`,
+      },
+    ],
     locale: 'en_US',
     type: 'website',
   },
@@ -58,31 +89,48 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const identityJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${siteMetadata.siteUrl}/#website`,
+        url: `${siteMetadata.siteUrl}/`,
+        name: siteMetadata.title,
+        description: siteMetadata.description,
+        inLanguage: siteMetadata.locale,
+        publisher: { '@id': `${siteMetadata.siteUrl}/#person` },
+      },
+      {
+        '@type': 'Person',
+        '@id': `${siteMetadata.siteUrl}/#person`,
+        name: siteMetadata.author,
+        url: `${siteMetadata.siteUrl}/about/`,
+        image: `${siteMetadata.siteUrl}${siteMetadata.image}`,
+        email: siteMetadata.email,
+        sameAs: [
+          siteMetadata.github,
+          siteMetadata.linkedin,
+          siteMetadata.ctftime,
+        ],
+        jobTitle: 'Security Researcher, CTF Player, and Developer',
+      },
+    ],
+  }
+
   return (
     <html
       lang={siteMetadata.language}
       className={`${GeistSans.variable} ${GeistMono.variable} scroll-smooth`}
       suppressHydrationWarning
     >
-      <link
-        rel="icon"
-        type="image/svg+xml"
-        href="/static/images/portfolio-icon.svg"
-      />
-      <link rel="manifest" href="/static/favicons/site.webmanifest" />
-      <meta name="msapplication-TileColor" content="#000000" />
-      <meta
-        name="theme-color"
-        media="(prefers-color-scheme: light)"
-        content="#fff"
-      />
-      <meta
-        name="theme-color"
-        media="(prefers-color-scheme: dark)"
-        content="#000"
-      />
-      <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
       <body className="bg-background text-black antialiased dark:text-white">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(identityJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
         <ThemeProviders>
           <Analytics
             analyticsConfig={siteMetadata.analytics as AnalyticsConfig}

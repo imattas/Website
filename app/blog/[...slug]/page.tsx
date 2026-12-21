@@ -49,12 +49,16 @@ export async function generateMetadata({
   const ogImages = imageList.map((img) => {
     return {
       url: img.includes('http') ? img : siteMetadata.siteUrl + img,
+      alt: `${post.title} — ${siteMetadata.author}`,
     }
   })
+  const canonical = `/blog/${post.slug}/`
 
   return {
     title: post.title,
     description: post.summary,
+    alternates: { canonical },
+    keywords: post.tags,
     openGraph: {
       title: post.title,
       description: post.summary,
@@ -63,7 +67,7 @@ export async function generateMetadata({
       type: 'article',
       publishedTime: publishedAt,
       modifiedTime: modifiedAt,
-      url: './',
+      url: canonical,
       images: ogImages,
       authors: authors.length > 0 ? authors : [siteMetadata.author],
     },
@@ -71,7 +75,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title: post.title,
       description: post.summary,
-      images: imageList,
+      images: ogImages.map(({ url }) => url),
     },
   }
 }
@@ -128,7 +132,9 @@ export default async function Page({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+      }}
       />
       <Layout
         content={mainContent}

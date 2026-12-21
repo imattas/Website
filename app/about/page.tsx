@@ -3,6 +3,7 @@ import Link from '@/components/Link'
 
 export const metadata = genPageMetadata({
   title: 'About Ian Mattas',
+  canonical: '/about/',
   description:
     'Learn about Ian Mattas, a CTF player, security researcher, and developer.',
 })

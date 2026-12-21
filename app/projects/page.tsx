@@ -4,6 +4,7 @@ import LiveProjects from '@/components/LiveProjects'
 
 export const metadata = genPageMetadata({
   title: 'Projects',
+  canonical: '/projects/',
   description: 'Open source projects and tools by Ian Mattas.',
 })
 

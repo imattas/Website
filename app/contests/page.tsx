@@ -5,7 +5,9 @@ import LiveContests from '@/components/LiveContests'
 
 export const metadata = genPageMetadata({
   title: 'CTF contests',
-  description: 'CTF competition placements and scores for idktheflag.',
+  canonical: '/contests/',
+  description:
+    'CTF competition placements and scores for Ian Mattas and the idktheflag team.',
 })
 
 export default function Contests() {

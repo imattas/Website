@@ -4,13 +4,13 @@ const siteMetadata = {
   author: 'Ian Mattas',
   headerTitle: 'imattas',
   description:
-    'Portfolio of Ian Mattas: security research, software, and writing.',
-  language: 'en-us',
+    'Ian Mattas is a security researcher, CTF player, and developer. Explore security research, open-source projects, technical articles, and CTF results.',
+  language: 'en-US',
   theme: 'dark', // system, dark or light
   siteUrl: 'https://ianmattas.com',
   siteLogo: '/static/images/portfolio-card.svg',
   image: '/static/images/portfolio-icon.svg',
-  socialBanner: '/static/images/portfolio-card.svg',
+  socialBanner: '/static/images/twitter-card.png',
   email: 'ian@mattas.net',
   github: 'https://github.com/imattas',
   twitter: '',

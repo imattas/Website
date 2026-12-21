@@ -61,19 +61,17 @@ const securityHeaders = [
 export default () => {
   const plugins = [withContentlayer, withBundleAnalyzer]
   return plugins.reduce((acc, next) => next(acc), {
+    agentRules: false,
     reactStrictMode: true,
     trailingSlash: true,
     pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
-    eslint: {
-      dirs: ['app', 'components', 'layouts', 'scripts'],
-    },
     images: {
       // The static Worker serves image files directly without a Next.js optimizer.
       unoptimized: true,
-      domains: ['picsum.photos', 'www.gravatar.com'],
-    },
-    experimental: {
-      appDir: true,
+      remotePatterns: [
+        { protocol: 'https', hostname: 'picsum.photos' },
+        { protocol: 'https', hostname: 'www.gravatar.com' },
+      ],
     },
     webpack: (config, options) => {
       config.module.rules.push({

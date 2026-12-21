@@ -10,13 +10,14 @@ import { Metadata } from 'next'
 export async function generateMetadata({
   params,
 }: {
-  params: { tag: string }
+  params: Promise<{ tag: string }>
 }): Promise<Metadata> {
+  const { tag: tagParam } = await params
   const tagCounts = tagData as Record<
     string,
     { slug: string; proper: string; count: number }
   >
-  const tag = decodeURI(params.tag)
+  const tag = decodeURI(tagParam)
   return genPageMetadata({
     title: tagCounts[tag].proper,
     description: `${siteMetadata.title} ${tag} tagged content`,
@@ -45,12 +46,17 @@ export const generateStaticParams = async () => {
   return paths
 }
 
-export default function TagPage({ params }: { params: { tag: string } }) {
+export default async function TagPage({
+  params,
+}: {
+  params: Promise<{ tag: string }>
+}) {
+  const { tag: tagParam } = await params
   const tagCounts = tagData as Record<
     string,
     { slug: string; proper: string; count: number }
   >
-  const tag = decodeURI(params.tag)
+  const tag = decodeURI(tagParam)
   const title = tagCounts[tag].proper
   const filteredPosts = allCoreContent(
     sortPosts(

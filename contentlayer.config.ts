@@ -152,6 +152,10 @@ export default makeSource({
   documentTypes: [Blog, Authors],
   mdx: {
     cwd: process.cwd(),
+    // Contentlayer evaluates the compiled component inside a React server
+    // renderer. Its development JSX runtime is bundled into each MDX module
+    // and does not share the server renderer's React internals.
+    mdxOptions: (options) => ({ ...options, development: false }),
     remarkPlugins: [
       remarkExtractFrontmatter,
       remarkGfm,

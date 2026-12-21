@@ -347,5 +347,15 @@
     "proper": "Type juggling",
     "count": 1
   },
-  "eval": { "slug": "eval", "proper": "eval", "count": 1 }
+  "eval": { "slug": "eval", "proper": "eval", "count": 1 },
+  "cve-2026-156562": {
+    "slug": "cve-2026-156562",
+    "proper": "CVE-2026-156562",
+    "count": 1
+  },
+  "cve-2026-156319": {
+    "slug": "cve-2026-156319",
+    "proper": "CVE-2026-156319",
+    "count": 1
+  }
 }

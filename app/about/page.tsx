@@ -60,35 +60,29 @@ export default function AboutPage() {
           className="rounded-lg border border-border p-5 transition hover:border-primary/60"
         >
           <span className="block font-semibold text-foreground">Projects</span>
-          <span className="mt-1 block text-sm text-muted-foreground">Tools and experiments →</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            Tools and experiments →
+          </span>
         </Link>
         <Link
           href="/blog"
           className="rounded-lg border border-border p-5 transition hover:border-primary/60"
         >
           <span className="block font-semibold text-foreground">Writing</span>
-          <span className="mt-1 block text-sm text-muted-foreground">Research notes →</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            Research notes →
+          </span>
         </Link>
         <Link
           href="/contests"
           className="rounded-lg border border-border p-5 transition hover:border-primary/60"
         >
           <span className="block font-semibold text-foreground">Contests</span>
-          <span className="mt-1 block text-sm text-muted-foreground">CTF results →</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            CTF results →
+          </span>
         </Link>
       </nav>
-
-      <div className="flex flex-wrap gap-x-6 gap-y-3 border-t border-border pt-6 text-sm font-medium">
-        <Link href="https://github.com/imattas" className="text-primary hover:underline">
-          GitHub ↗
-        </Link>
-        <Link href="https://www.linkedin.com/in/ian-mattas/" className="text-primary hover:underline">
-          LinkedIn ↗
-        </Link>
-        <Link href="mailto:ian@mattas.net" className="text-primary hover:underline">
-          Email ↗
-        </Link>
-      </div>
     </article>
   )
 }

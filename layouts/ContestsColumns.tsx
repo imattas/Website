@@ -11,7 +11,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import Share from '@/data/share.svg'
+import { Share } from 'lucide-react'
 import { ColumnDef } from '@tanstack/react-table'
 import clsx from 'clsx'
 import {

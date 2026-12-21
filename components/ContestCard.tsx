@@ -4,7 +4,7 @@ import Link from './Link'
 import { ContestData } from '@/data/contestsData'
 import { useState } from 'react'
 import ContestSocial from '@/components/ContestSocial'
-import Share from '@/data/share.svg'
+import { Share } from 'lucide-react'
 import clsx from 'clsx'
 import { cn } from '@/scripts/utils'
 

@@ -1,9 +1,7 @@
 import 'css/prism.css'
 import 'katex/dist/katex.css'
 
-import PageTitle from '@/components/PageTitle'
-import { components } from '@/components/MDXComponents'
-import { MDXLayoutRenderer } from 'pliny/mdx-components'
+import ReactMarkdown from 'react-markdown'
 import {
   sortPosts,
   coreContent,
@@ -138,11 +136,9 @@ export default async function Page({
         next={next}
         prev={prev}
       >
-        <MDXLayoutRenderer
-          code={post.body.code}
-          components={components}
-          toc={post.toc}
-        />
+        <ReactMarkdown>
+          {post.body.raw}
+        </ReactMarkdown>
       </Layout>
     </>
   )

@@ -36,6 +36,9 @@ const SocialIcon = ({ kind, href, size = 8 }) => {
 
   const SocialSvg = components[kind]
   const iconSize = kind === 'mail' || kind === 'ctftime' ? 6 : size
+  const iconStyle = { width: `${iconSize * 4}px`, height: `${iconSize * 4}px` }
+  const iconSource =
+    typeof SocialSvg === 'string' ? SocialSvg : SocialSvg?.src
 
   return (
     <a
@@ -48,10 +51,20 @@ const SocialIcon = ({ kind, href, size = 8 }) => {
       <span className="sr-only">
         <span className="w-6">{kind}</span>
       </span>
-      <SocialSvg
-        className="block fill-current text-foreground hover:text-primary"
-        style={{ width: `${iconSize * 4}px`, height: `${iconSize * 4}px` }}
-      />
+      {typeof SocialSvg === 'function' ? (
+        <SocialSvg
+          className="block fill-current text-foreground hover:text-primary"
+          style={iconStyle}
+        />
+      ) : (
+        <img
+          src={iconSource}
+          alt=""
+          aria-hidden="true"
+          className="block dark:invert"
+          style={iconStyle}
+        />
+      )}
     </a>
   )
 }

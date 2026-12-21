@@ -112,10 +112,7 @@ export const Blog = defineDocumentType(() => ({
         image: doc.images ? doc.images[0] : siteMetadata.socialBanner,
         url: `${siteMetadata.siteUrl}/blog/${doc.slug}/`,
         mainEntityOfPage: `${siteMetadata.siteUrl}/blog/${doc.slug}/`,
-        author: (doc.authors || ['default']).map((author) => ({
-          '@type': 'Person',
-          name: author,
-        })),
+        author: doc.authors || ['default'],
       }),
     },
   },

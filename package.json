@@ -11,6 +11,7 @@
     "lint": "eslint app components layouts scripts",
     "prettier": "prettier --write .",
     "prepare": "husky install",
+    "prebuild": "node scripts/build-contentlayer.mjs",
     "dev:worker": "vite dev --port 3001",
     "build:worker": "vite build",
     "preview:worker": "vite preview --port 3001"

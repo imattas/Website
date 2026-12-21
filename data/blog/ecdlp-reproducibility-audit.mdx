@@ -1,0 +1,77 @@
+﻿---
+title: 'Can a Public Key Decrypt ECC Ciphertext? An ECDLP Reproducibility Audit'
+date: '2026-12-08'
+draft: false
+authors: ['default']
+tags: ['crypto']
+summary: 'A public-evidence and local-experiment audit of a verified MNT4-126 solve, a partial MOV/exTNFS reproduction, and tests for public-only key recovery on secp256k1.'
+canonicalUrl: 'https://ianmattas.com/research/ecdlp-reproducibility-audit/'
+---
+
+## Summary
+
+I investigated whether a public elliptic-curve key and encrypted payload are enough to recover a private scalar or plaintext, including whether small clues can combine into a practical attack. Three claims must be kept separate: solving one small or structurally weak curve; reducing a curve discrete logarithm to a different hard problem; and practically breaking a deployed curve such as secp256k1. I did not reproduce the third. My public-only experiments recovered no standard-curve scalar and decrypted no payload.
+
+The strongest concrete case was MNT4-126, a 126-bit pairing-friendly curve with embedding degree four. A public challenge ledger records a verified solution for the recipient key in my ECIES test fixture. I verified the proof signature and reproduced a small slice of finite-field relation sieving. I did not recover the challenge scalar, solve the MOV target logarithm, or decrypt the fixture. A public proof supports a solve of that MNT4 instance, not a general ECDLP break.
+
+## The public-key-only question
+
+For elliptic-curve Diffie–Hellman, let $G$ be a base point of prime order $n$. A recipient publishes $Q=[d]G$ for private scalar $d$, and a sender publishes ephemeral point $R=[k]G$. Both derive $[d]R=[k]Q=[dk]G$. ECIES-style encryption derives a symmetric key from that shared point and uses it to encrypt and authenticate a payload.
+
+An attacker who knows $G,Q,R$ and ciphertext can try to recover $d$ or $k$, compute the shared point another way, or exploit a flaw in the curve, implementation, randomness, or key derivation. An authentication tag lets a candidate key be checked, but does not make candidate generation cheap. This audit focuses on the mathematical public-key-only problem. It does not assess side channels, stolen memory, weak randomness in deployed products, protocol mistakes, or implementation bugs.
+
+## Why a solve does not mean “ECC is broken”
+
+For an ordinary prime-order group, generic algorithms such as Pollard rho require work on the order of $\sqrt{n}$; for a 256-bit group that is roughly $2^{128}$ group operations. Better asymptotic complexity can still be impractical because of constants and memory requirements.
+
+Some curves have special structure. The MOV reduction uses a bilinear pairing to map an elliptic-curve logarithm to a finite-field logarithm when the embedding degree is small. This depends on curve parameters; it is not a universal method for arbitrary curves. MNT4-126 is pairing-friendly, and its subgroup order has embedding degree four, transferring the problem to a 503-bit extension field. The reduction is real, but the resulting logarithm still requires substantial computation.
+
+## The public MNT4-126 solve claim
+
+The ecdlp.live challenge page identifies MNT4-126 as a 126-bit pairing-curve challenge. Public proof record #2787 reports a solved key and provides an offline-verification bundle and signature. The bundle’s derived public key matches the recipient public key in my generated ECIES fixture. I checked the signature, curve membership, subgroup order, and fixture match.
+
+A valid signature under the challenge key is strong evidence that the solver obtained the corresponding scalar, assuming the signature scheme was not forged. But the bundle does not publish the scalar, shared point, finite-field logarithm, computation transcript, or decrypted fixture plaintext. Verifying the public claim is not reproducing the cryptanalytic work.
+
+## Fixture and partial pairing reduction
+
+I generated a public-only MNT4-126 ECIES fixture containing curve parameters, generator, recipient public key, ephemeral point, HKDF-SHA-256 metadata, AES-256-GCM nonce, associated data, ciphertext, and tag. It omits both private scalars and the plaintext. The recipient key is the same public key appearing in proof #2787.
+
+Using the pairing reduction, I constructed a finite-field instance $g_{base}^d=z_{target}$ in $\mathbb F_{p^4}^{*}$. Local checks verified the extension-field representation, embedding degree, subgroup membership, pairing properties, and equality of the reduction target with the required relation. These checks validate the reduction wiring; they do not solve the field logarithm.
+
+## Relation-sieving experiment
+
+The local exTNFS sieve produced accepted relations on eight supported special-q values. After renumbering rows against generated ideal keys, the sample contained 593 accepted relation rows, 5,429 distinct ideal columns, rank 302, and at least 5,127 unconstrained ideal logarithms. An additional special-q batch added 34 independent rows; its other 34 rows were dependent.
+
+This validates that the sieve can produce nontrivial relations and that rank rises with independent equations. It is not close to determining the factor-base logarithms, before accounting for extra Schirokauer-map terms. A complete index-calculus computation also needs enough relations, filtering, sparse linear algebra, known logarithms, and descent. The local run yielded no private scalar, shared point, or plaintext. The published challenge proof is consistent with a complete solve by someone else, but my partial run is not an independent reproduction.
+
+## Tests for clues on secp256k1
+
+I tested whether small biases from public data could combine to shrink the search, using fresh uniform secp256k1 instances and keeping training examples separate from holdout examples.
+
+A probe screened coordinate bits and pairwise coordinate-bit products for scalar parity, a scalar high bit, and a GLV-related carry. Top training scores were around 53–54%, but selected predictors did not reliably beat the majority baseline on disjoint holdout keys. A follow-up used 10,000 fresh holdout keys and 10,000 known random multiples; results were at or below their majority baselines.
+
+A depth-10 decision tree over 1,024 raw coordinate bits from both public and ephemeral points predicted selected bits of the shared point’s x-coordinate. On 8,000 independent pairs split evenly into training and holdout, holdout accuracies were 51.18%, 51.62%, and 49.58%, versus majority baselines of 50.30%, 50.10%, and 50.80%. A separate screen of 262,144 coordinate-bit products found no holdout advantage. These tests reject only the feature families and sample sizes tested; they do not rule out arbitrary algorithms, larger interactions, side channels, or future theoretical improvements.
+
+On a deliberately small ordinary curve, exhaustive or constraint-based search recovered toy scalars and authenticated toy ciphertexts. That is a useful correctness check, but says nothing about a 256-bit prime-order group. Even knowing exact plaintext makes false candidates easier to reject without producing the correct shared point.
+
+## Results and limitations
+
+- A public proof record for the exact MNT4 fixture key verified; it did not reveal the scalar or decrypt the fixture.
+- The local MOV construction validated and produced a checked 503-bit finite-field DLP instance.
+- Local exTNFS relation collection did not solve the target; the sample rank was 302 across 5,429 ideal columns.
+- Tested secp256k1 coordinate clues did not recover a scalar or shared point and showed no reliable holdout advantage.
+- This investigation found no new weakness in general ECDLP.
+
+The numerical tests are finite experiments, not proofs that no predictor exists. The relation-rank result describes one collected sample, not every relation available. The MNT4 proof is independently verifiable, but I did not reproduce the complete computation. Experiment scripts, fixture-generation code, raw logs, and rank inputs are not yet included in the website repository. The reported measurements should be treated as documented results pending release of the companion artifacts.
+
+## Conclusion
+
+The evidence supports a real solve of one small pairing-friendly MNT4-126 instance and the known mathematical reason it can reduce to a finite-field logarithm. It does not support the claim that public keys and ciphertexts on general-purpose prime-field curves can now be decrypted without the private key.
+
+Combining weak clues is useful only when they are measurable, generalize to new keys, and reduce the remaining work enough to beat known attacks. The tested secp256k1 clues did not. The audit separates a verifiable special-curve solve from an unreproduced end-to-end pipeline and from the broader claim of breaking general ECDLP.
+
+## References
+
+- [MNT4-126 challenge](https://ecdlp.live/)
+- [MOV reduction paper (1993)](https://doi.org/10.1007/3-540-48071-4_14)
+- [IETF RFC 9380: Hashing to Elliptic Curves](https://www.rfc-editor.org/rfc/rfc9380)

@@ -1,0 +1,53 @@
+﻿---
+title: 'AI, ECC, and the P-256 Panic'
+date: '2026-12-08'
+draft: false
+authors: ['default']
+tags: ['crypto']
+summary: 'AI labs say they found weaknesses in cryptography, but the technical details are still hidden. Here is what is known, what is speculation, and why the post-quantum transition matters either way.'
+canonicalUrl: 'https://ianmattas.com/posts/ai-ecc-p256-panic/'
+---
+
+There is a lot of talk right now about AI finding weaknesses in cryptography. Some of it makes it sound like the internet has already been cracked open. That is not what the public evidence says.
+
+The claims are serious, but as of December 9, 2026, the technical details needed to judge what was found, what systems are affected, or whether an attack is practical remain unavailable. A scary headline is not the same as a demonstrated attack.
+
+## What has actually been said
+
+Anthropic and OpenAI say their unreleased models separately found weaknesses in mathematics used by cryptography protecting the internet. They say the findings were reported to the U.S. government, do not affect NIST’s post-quantum standards, and are not an immediate threat to the public. The methods, exact timelines, affected algorithms, concrete costs, and meaning of “weakness” have not been published. The U.S. government also says the findings affect some cryptography in use, while assessing that they are not an immediate and widespread threat.
+
+In cryptography, “broken” can mean a theoretical improvement that is still impossible to run, a reduced security margin, or practical recovery of real keys. Those are very different outcomes.
+
+## Why P-256 keeps coming up
+
+P-256 is a widely used elliptic curve for secure connections and digital signatures. Because the announcements do not name the affected cryptography, people infer answers from government guidance and migration recommendations. A public key is often written $Q=[d]G$: $G$ is a public base point, $d$ the private scalar, and $Q$ the public point derived from it. The question is whether an attacker can recover $d$ from $G$ and $Q$ at realistic cost.
+
+Bruce Schneier relayed an unnamed source saying P-256 was “broken,” while noting he did not know the details. That report is worth knowing about, but it is not a public technical demonstration. The companies’ joint statement does not identify P-256, and no public attack details establish practical P-256 key recovery. P-256 is also not all of ECC: weakening one curve or use would not automatically prove every elliptic-curve system broken.
+
+## Theories and claims
+
+A classical attack against 256-bit curves is one discussed interpretation of the public signals. It could fit some of them, but that is not proof. No public paper or reproducible attack establishes practical breaks of P-256, Curve25519, or all ECC. Another possibility is a real theoretical improvement that remains too expensive to use operationally.
+
+Claims that P-256 was deliberately backdoored are also unproven. A newly found weakness would not show that anyone knew of it in advance or planted a trapdoor. The private coordination has fueled claims of an existing crisis, but the confirmed statements do not establish current exploitation or mass decryption. Coordinated disclosure can be reasonable while clearer public information is also warranted.
+
+## My take
+
+People are over-exaggerating what incomplete information proves. The situation could be serious if widely used cryptography were practically breakable, so the warnings deserve attention. But saying “P-256 is broken” without describing an attack, its conditions, and its cost is not useful. The right response is to take the warnings seriously without treating the worst-case theory as proven.
+
+## Move to post-quantum crypto anyway
+
+Systems should move faster to standardized post-quantum cryptography, which is based on different mathematical problems. Individuals cannot usually switch algorithms themselves: software vendors, cloud providers, certificate authorities, network operators, and device makers have to deploy support. Keep supported software updated and use products that continue receiving security support.
+
+This migration makes sense even while the exact AI finding remains undisclosed. The hard part is updating the internet without breaking compatibility or leaving old systems behind.
+
+## What would change my mind
+
+A public technical report should identify affected algorithms, whether the result targets mathematics or an implementation, attacker resources, and whether independent researchers can reproduce it. Until then, there are real warnings and a reason to speed post-quantum migration, but not enough public evidence to claim P-256 or ECC as a whole has been practically broken.
+
+## References
+
+- [Joint statement from Anthropic and OpenAI on recent advances in cryptography](https://www.anthropic.com/)
+- [U.S. government joint statement](https://www.whitehouse.gov/)
+- [Bruce Schneier on AI’s cryptography breakthroughs](https://www.schneier.com/)
+- [Anthropic’s published cryptography findings](https://www.anthropic.com/)
+- [MinIO’s advisory](https://dl.min.io/)

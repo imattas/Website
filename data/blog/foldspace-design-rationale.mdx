@@ -1,0 +1,57 @@
+﻿---
+title: "Foldspace Algebra: Reconfiguration Under Coupled Constraints"
+date: '2026-12-16'
+draft: false
+authors: ['default']
+tags: ['crypto', 'misc']
+summary: 'A finite relational model of constrained rewriting, with a connectivity criterion for linear binary constraints and questions about bounded-support reconfiguration.'
+canonicalUrl: 'https://ianmattas.com/posts/foldspace-design-rationale/'
+---
+
+# Foldspace Algebra: Reconfiguration Under Coupled Constraints
+
+*Research note — Genesis v0.1. This note assumes familiarity with elementary graph theory, linear algebra over finite fields, and group actions.*
+
+I started looking into ECC after the recent discussions around AI and P-256. Eventually I became more interested in the mathematics than in designing another cryptographic algorithm. Foldspace is the working name for a framework I’m using to investigate constrained structural transformations. The question here is how much simultaneous change is required to move between valid configurations.
+
+This is closely related to existing work on reconfiguration; it is not a claim to have discovered a new mathematical discipline. Naomi Nishimura’s [Introduction to Reconfiguration](https://doi.org/10.1016/j.ipl.2013.01.009) is a useful starting point.
+
+## Objects and admissible transformations
+
+Fix a finite signature $\Sigma=(T,A,B)$ of relationship types, site labels, and relationship labels. A Fold is a tuple $F=(V,L,U,E,a,b)$, where $V$ and $L$ are finite sets of vertex and layer identities, $U\subseteq V\times L$, and $E\subseteq U\times T\times U$. The maps $a:U\to A$ and $b:E\to B$ assign labels.
+
+For fixed $V,L,\Sigma$, let $\mathcal F$ be the finite set of such objects. A family is specified by a predicate $C$, with admissible state set $S=\{F\in\mathcal F:C(F)\}$. Keeping the representation separate from the constraints lets me vary the constraints without changing the underlying objects.
+
+A rewrite has a precondition $P_r$ and update $u_r$. Restricted to admissible inputs and outputs, it is a partial map $r:S\rightharpoonup S$. For a finite set of instantiated rules $R$, the directed reconfiguration graph $\Gamma(S,R)$ has vertex set $S$ and an edge for each defined rule application. There is no general reason to assume the rules generate a group: partial maps may have proper domains and need not be injective.
+
+## Coupling and bounded-support moves
+
+Consider a family with no interlayer edges and fixed identities whose uncoupled configurations form a product $X=X_1\times\cdots\times X_n$. Each $X_i$ has an undirected local transition graph $G_i$. For configurations $x,y$, define their change support as $\operatorname{supp}(x,y)=\{i:x_i\ne y_i\}$.
+
+Choose a constraint set $S\subseteq X$. In $\Gamma_k(S)$, two distinct states are adjacent when they differ in at most $k$ coordinates and each changed coordinate follows its local graph. A simultaneous update only requires valid endpoints; intermediate configurations need not belong to $S$. Increasing $k$ adds edges but never removes them.
+
+For nonempty $S$, define $\kappa(S)$ as the least $k$ for which $\Gamma_k(S)$ is connected, or infinity if no such $k$ works. Even if every local graph is connected, the constrained graph with single-coordinate moves need not be. With $G_i=K_2$, this becomes a graph on $S\subseteq\mathbb F_2^n$ joining points at Hamming distance at most $k$.
+
+## A linear case
+
+Let $H$ be an $m\times n$ matrix over $\mathbb F_2$ and fix $b\in\operatorname{im}H$. Set $S_b=\{x\in\mathbb F_2^n:Hx=b\}$ and $K=\ker H$. For each $k$, let $D_k=\{d\in K:0<\operatorname{wt}(d)\le k\}$ and let $W_k=\operatorname{span}_{\mathbb F_2}(D_k)$.
+
+Moving from $x$ to $x+d$ preserves the constraint exactly when $Hd=0$. Therefore the connected component of $x$ in $\Gamma_k(S_b)$ is the coset $x+W_k$, and the number of components is $2^{\dim K-\dim W_k}$. The threshold is the least $k$ for which $W_k=K$. This follows because every walk adds elements of $D_k$, and conversely any sum of such elements gives a path that stays in the affine fiber.
+
+Equivalently, when $K\ne0$, the threshold is the minimum, over bases of $K$, of the largest vector weight in the basis. This differs from the minimum distance: minimum distance tells when a nontrivial move first exists, while the threshold tells when the permitted moves connect the full fiber.
+
+## Example: the binary Hamming code
+
+Take the parity-check matrix whose columns are the seven nonzero elements of $\mathbb F_2^3$. It has rank three, so its kernel has dimension four and the zero fiber has sixteen states. No nonzero kernel vector has weight one or two, so the graphs for $k=1$ and $k=2$ contain sixteen isolated vertices.
+
+Four independent weight-three kernel vectors are $e_1+e_2+e_3$, $e_1+e_4+e_5$, $e_2+e_4+e_6$, and $e_3+e_4+e_7$. They span the kernel, so $W_3=K$ and the connectivity threshold is three. Exhaustive enumeration agrees: there are zero nonzero eligible differences and sixteen components at $k=1,2$, then seven eligible differences and one component at $k=3$.
+
+The distinction is between the valid state set and the geometry imposed by allowed moves. For example, the code spanned by $(1,1,0,0,0)$ and $(0,0,1,1,1)$ has minimum nonzero weight two, but weight-two vectors span only one dimension; its connectivity threshold is three.
+
+## Where the linear argument stops
+
+This proof depends on translation invariance. For nonlinear constraints or local graphs other than $K_2$, permitted differences can depend on the current state, so the coset characterization no longer follows. Questions I want to investigate include path lifting under projections, efficient bounds or computation of connectivity thresholds, invariants that characterize components, and how coupling affects shortest-path distances.
+
+These belong in the context of reconfiguration theory, coding theory, constraint satisfaction, and graph products. The linear examples are a baseline, not a renamed known result. Finite relational objects let me vary representations, constraints, and transformations independently, enumerate small examples exactly, and compare computation against formal definitions.
+
+The motivation is public-key cryptography, but this is not a specified cryptosystem and it makes no security claim. Neither state-space size nor search difficulty establishes cryptographic security. My current plan is to use Python and SageMath for exact experiments, Lean 4 for formal proofs, and Rust for larger searches. Feedback on the formulation and pointers to relevant existing results are welcome.

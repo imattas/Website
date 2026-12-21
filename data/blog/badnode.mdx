@@ -1,0 +1,42 @@
+﻿---
+title: 'BadNode: Invalid Redis Vector Set Data Can Break HNSW Memory Safety'
+date: '2026-12-02'
+draft: false
+authors: ['default']
+tags: ['pwn', 'reverse', 'CWE-416']
+summary: 'Duplicate HNSW node identifiers in Redis Vector Set deserialization can leave stale graph references and create use-after-free risk.'
+canonicalUrl: 'https://ianmattas.com/research/badnode/'
+---
+
+## What it is
+
+BadNode studies how malformed serialized Vector Set data can undermine memory safety in Redis’s HNSW graph implementation. Deserialization did not reject duplicate internal node identifiers. Since identifiers resolve graph links, accepting duplicates can leave the in-memory graph inconsistent.
+
+Removing a node can leave another with a stale reference, and a later graph operation may access freed memory. My repository describes controlled testing that reached code execution in some configurations; the Redis issue independently documents a process-crash denial-of-service path. These outcomes are distinct and depend on deployment and runtime configuration.
+
+## Why it matters
+
+Malformed Vector Set data accepted during restore or replication can corrupt assumptions made by later graph operations. Depending on how an attacker supplies the data and how Redis is configured, results may range from a process crash to more serious memory corruption. This is not an operating-system privilege escalation or container escape; code execution would have the permissions of the Redis process.
+
+## Affected component and conditions
+
+- Product: Redis Vector Sets, including HNSW graph deserialization.
+- Assessed code: Redis unstable; a complete affected-version range has not been established.
+- Exposure depends on whether attacker-influenced serialized/restored data can enter the server and on authentication, ACLs, replication, and configuration.
+
+## Technical details
+
+The HNSW deserializer reconstructs graph nodes and resolves stored links by identifier. Duplicate identifiers make that lookup ambiguous: identifier checks can appear consistent while final pointer relationships are not reciprocal. The graph can retain a link to a node after it has been removed and freed. Invalid serialized graph state should be rejected before it becomes live state, and graph links validated against resolved nodes.
+
+## Demonstration and mitigation
+
+My [BadNode research repository](https://github.com/imattas/pocs/tree/main/BadNode) contains the proof of concept and notes. I am not including a ready-to-run payload. The public Redis issue describes a malformed-data path to a process crash, while my repository reports broader memory-corruption testing in specific configurations. Code execution is not a universal outcome.
+
+- Apply an upstream fix when it is included in your deployed Redis version.
+- Restrict `RESTORE` and Vector Set commands to trusted authenticated clients using ACLs.
+- Limit network access and control replication and backup restore sources.
+- Treat serialized data from untrusted sources as untrusted input.
+
+## References
+
+[Redis issue #15385](https://github.com/imattas/pocs/tree/main/BadNoderedis/redis/issues/15385) · [Proposed fix #15456](https://github.com/imattas/pocs/tree/main/BadNoderedis/redis/pull/15456) · [CWE-416](https://cwe.mitre.org/data/definitions/416.html)

@@ -1,0 +1,40 @@
+﻿---
+title: 'TransletShell: What TemplatesImpl Deserialization Means in OpenJDK'
+date: '2026-12-02'
+draft: false
+authors: ['default']
+tags: ['pwn', 'reverse', 'CWE-502']
+summary: 'A review of TemplatesImpl deserialization behavior, its default being disabled in updated JDKs, and the limits of the reported research.'
+canonicalUrl: 'https://ianmattas.com/research/transletshell/'
+---
+
+## What it is
+
+TransletShell documents security-sensitive behavior in OpenJDK’s internal XSLTC `TemplatesImpl` implementation. In a controlled runtime test, deserializing a crafted template and reaching translet initialization could execute code with the permissions of the Java process when compatibility behavior was enabled.
+
+Oracle’s release notes describe disabling this behavior by default while allowing applications to re-enable it for compatibility. Oracle characterized the re-enabled behavior as an intentional compatibility feature. My research did not demonstrate a bypass of the newer default protection, so this is not presented as a newly confirmed OpenJDK vulnerability.
+
+## Why it matters
+
+Java deserialization can be dangerous when an application accepts untrusted object data and processes objects with side effects. If it accepts untrusted serialized input and enables this `TemplatesImpl` compatibility path, the Java process may execute code while handling that data. Any access is limited by the Java process’s permissions and controls; the research did not demonstrate privilege escalation, sandbox escape, or a universal remote attack.
+
+## Conditions and technical details
+
+The component is OpenJDK’s internal `com.sun.org.apache.xalan.internal.xsltc.trax.TemplatesImpl` in the `java.xml` module. Updated JDK releases disable deserialization of this class by default. An application must deserialize untrusted data that reaches this class, explicitly enable the compatibility behavior, and process the resulting template so initialization occurs.
+
+`TemplatesImpl` represents an internal XSLTC template implementation. The reported behavior happens when serialized template state is accepted and later used to initialize a translet. Oracle’s mitigation rejects deserialization of this internal class unless compatibility is explicitly enabled. Applications that re-enable it should treat serialized input as trusted-only and review their serialization and XML transformation use.
+
+## Demonstration and scope
+
+My research directory contains project notes and proof-of-concept source. A controlled test showed execution with the Java process identity when the behavior was enabled; in the updated default configuration, the runtime rejected deserialization with `UnsupportedOperationException`. I did not demonstrate a bypass, production-service exploit, privilege escalation, or sandbox escape.
+
+## Mitigation
+
+- Keep supported JDK distributions updated.
+- Leave `TemplatesImpl` deserialization disabled unless there is a specific compatibility need.
+- Avoid deserializing untrusted Java object streams; where serialization is required, use strict allow-lists and validation.
+- Review application-specific deserialization filters and XML transformation flows.
+
+## References
+
+[Oracle JDK 27.0.1 release notes](https://www.oracle.com/java/technologies/javase/27-0-1-relnotes.html) · [Oracle JDK 17.0.21 release notes](https://www.oracle.com/java/technologies/javase/17-0-21-relnotes.html) · [CWE-502](https://cwe.mitre.org/data/definitions/502.html)

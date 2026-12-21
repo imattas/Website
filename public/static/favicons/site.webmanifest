@@ -1,0 +1,13 @@
+{
+  "name": "Ian Mattas — Portfolio",
+  "short_name": "Ian Mattas",
+  "icons": [
+    {
+      "src": "/static/images/portfolio-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#101827",
+  "background_color": "#101827"
+}

@@ -1,0 +1,46 @@
+﻿---
+title: 'iCUE2SYSTEM: Client Trust and Package Data in the iCUE Updater'
+date: '2026-12-02'
+draft: false
+authors: ['default']
+tags: ['pwn', 'reverse', 'CWE-863', 'CWE-829']
+summary: 'A local privilege-boundary failure in Corsair iCUE 5.52.93 involving path-based client checks and package metadata accepted by a SYSTEM service.'
+canonicalUrl: 'https://ianmattas.com/research/icue2system/'
+---
+
+## What it is
+
+iCUE2SYSTEM analyzes a local privilege-boundary failure in Corsair’s iCUE update service. In the iCUE 5.52.93 installation I assessed, the service used a process executable path as a signal of client trust and accepted a package root chosen by the client. A standard local user could run code inside a non-elevated iCUE process and influence package metadata consumed by the privileged service.
+
+A process path does not establish the security identity of the person making a request. A privileged service should not use package instructions from a location the requesting user can modify.
+
+## Impact and conditions
+
+The service runs as `NT AUTHORITY\\SYSTEM`. My proof of concept demonstrated a fixed identity-check command running at SYSTEM integrity. This establishes a boundary crossing in the assessed build, not that every iCUE release is affected or every configuration was tested.
+
+- Component: Corsair iCUE 5, `iCUEUpdateService`.
+- Assessed release: iCUE 5.52.93, service binary 5.52.93.0.
+- Requirement: iCUE and its update service installed and running.
+- Attacker: a local standard, non-administrative user able to run code.
+
+## Technical details
+
+The service exposes a local Qt Remote Objects endpoint. Client validation relied on executable location, which does not prove who controls a process or what authority it should have. The package manager also accepted a client-selected root and processed metadata from that location. User-controlled package data could therefore reach an operation performed by a SYSTEM service.
+
+A safer design authenticates and authorizes each caller with its security token, selects trusted package locations server-side, and validates package contents before privileged actions.
+
+## Demonstration and coordination
+
+The [research directory](https://github.com/imattas/pocs/tree/main/iCUE2SYSTEM) contains the proof-of-concept source. I reproduced the identity-check result on iCUE 5.52.93; output identified `NT AUTHORITY\\SYSTEM` (SID `S-1-5-18`) at System Mandatory Level. The demo used a private copy of package data and did not establish compatibility with other releases.
+
+I reported the issue to Corsair on October 26, 2026. My notes record Corsair resolved it on October 28 and that I published the research that day. No CVE was assigned in the material available for this writeup. Check Corsair’s current release information for the fixed build; I have not verified later releases.
+
+## Mitigation
+
+- Use a current Corsair-supported iCUE release and update through official distribution channels.
+- Privileged services should authenticate the caller’s Windows token and authorize each operation.
+- Keep privileged package roots and metadata writable only by trusted principals, and validate them before execution.
+
+## References
+
+[Corsair iCUE release notes](https://www.corsair.com/us/en/explorer/gamer/pc-components/icue/)

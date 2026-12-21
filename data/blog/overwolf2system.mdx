@@ -1,0 +1,44 @@
+﻿---
+title: 'Overwolf2SYSTEM: Trust Boundaries in the Overwolf Updater'
+date: '2026-12-02'
+draft: false
+authors: ['default']
+tags: ['pwn', 'reverse', 'CWE-347', 'CWE-863']
+summary: 'A local privilege-boundary issue in the OverwolfUpdater service involving service permissions, certificate checks, and launching a selected program.'
+canonicalUrl: 'https://ianmattas.com/research/overwolf2system/'
+---
+
+## What it is
+
+Overwolf2SYSTEM analyzes a local privilege escalation in the Overwolf updater service, which runs with `NT AUTHORITY\\SYSTEM` privileges. The behavior combined permissive service-start access with an incomplete check of a program’s signing certificate, then launched the accepted program from the privileged service.
+
+A certificate’s displayed subject is not, by itself, proof that a file has a valid signature from a trusted publisher. A privileged service needs to validate the signature and trust chain, authorize the caller, and constrain what it launches.
+
+## Impact and conditions
+
+A standard local user who can ask a privileged updater to launch a controlled file may bridge ordinary permissions to SYSTEM. This requires local code execution already; it does not provide a remote entry point by itself. Exposure depends on service installation, permissions, and validation behavior.
+
+- Component: Overwolf client, `OverwolfUpdater` Windows service.
+- Assessed build named by the research: Overwolf 0.304.0.11. The vendor changelog also lists an updater security fix under 0.304.0.11, so the public version boundary is unclear.
+- Attacker: a local standard-user account able to start the service and supply accepted arguments.
+
+## Technical details
+
+Ordinary users could start the service with caller-controlled arguments. The update path checked for an expected certificate subject without requiring full Authenticode and certificate-chain validation. The service then started the selected program in its SYSTEM context.
+
+Service access control limits who can invoke an operation, cryptographic verification establishes whether a file is genuinely trusted, and server-side argument validation constrains the operation. A subject-name comparison cannot replace those controls.
+
+## Demonstration and scope
+
+The [research directory](https://github.com/imattas/pocs/tree/main/Overwolf2SYSTEM) contains proof-of-concept materials and reports a controlled identity check running as SYSTEM. This writeup does not include a reusable exploit command or payload. Overwolf’s changelog credits me for responsibly disclosing an updater-service local privilege escalation and lists a security fix under version 0.304.0.11. Because public materials do not make the version boundary clear, I am not claiming a complete affected-version range. Use the current supported release and consult the vendor for build-specific status.
+
+## Mitigation
+
+- Update Overwolf to a current supported release.
+- Restrict service start and privileged operations to authorized administrators.
+- Verify Authenticode signatures and certificate chains with operating-system trust APIs.
+- Validate caller identity and arguments inside the service, and launch only fixed, trusted operations.
+
+## References
+
+[Overwolf developer changelog](https://dev.overwolf.com/) · [Overwolf release notes](https://support.overwolf.com/) · [CWE-347](https://cwe.mitre.org/data/definitions/347.html) · [CWE-863](https://cwe.mitre.org/data/definitions/863.html)

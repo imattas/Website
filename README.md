@@ -32,3 +32,23 @@ npm run deploy:worker
 
 Deployment requires Cloudflare authentication and the appropriate account
 configuration in `cloudflare.config.ts`.
+
+## GitHub Pages
+
+The `Deploy to GitHub Pages` workflow builds the site as a static export and
+publishes it from the `out` directory. It runs on pushes to `main` and can also
+be started from the Actions tab. In the repository settings, set **Pages → Build
+and deployment → Source** to **GitHub Actions**. The workflow sets the project
+site base path automatically, including for a user or organization site.
+
+Build the same static artifact locally with:
+
+```bash
+npm run build:github-pages
+```
+
+GitHub Pages cannot run the site's API endpoints. The projects list loads
+public repositories directly from GitHub's public API in the visitor's browser,
+so it stays current without a Worker or API token. GitHub applies its usual
+unauthenticated API rate limit. API-backed search remains unavailable in this
+deployment. The Cloudflare Worker build continues to use its existing endpoints.

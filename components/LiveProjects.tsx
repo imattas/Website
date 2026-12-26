@@ -13,6 +13,69 @@ interface Project {
   stars: number
   forks: number
   updatedAt: string
+  pushedAt?: string | null
+}
+
+interface GitHubRepo {
+  id: number
+  name: string
+  html_url: string
+  description: string | null
+  language: string | null
+  stargazers_count: number
+  forks_count: number
+  updated_at: string
+  pushed_at: string | null
+  fork: boolean
+}
+
+const isGitHubPages = process.env.NEXT_PUBLIC_GITHUB_PAGES === 'true'
+
+async function loadProjects(signal: AbortSignal): Promise<Project[]> {
+  if (!isGitHubPages) {
+    const response = await fetch('/api/projects', { signal })
+    if (!response.ok) throw new Error(`Projects API returned ${response.status}`)
+    const data = (await response.json()) as { projects: Project[] }
+    return data.projects
+  }
+
+  const repositories: GitHubRepo[] = []
+  for (let page = 1; page <= 5; page += 1) {
+    const response = await fetch(
+      `https://api.github.com/users/imattas/repos?type=owner&sort=updated&direction=desc&per_page=100&page=${page}`,
+      {
+        signal,
+        headers: {
+          accept: 'application/vnd.github+json',
+          'x-github-api-version': '2022-11-28',
+        },
+      }
+    )
+    if (!response.ok) throw new Error(`GitHub API returned ${response.status}`)
+
+    const batch = (await response.json()) as GitHubRepo[]
+    repositories.push(...batch)
+    if (batch.length < 100) break
+  }
+
+  return repositories
+    .filter((repository) => !repository.fork)
+    .map((repository) => ({
+      id: repository.id,
+      name: repository.name,
+      url: repository.html_url,
+      description: repository.description,
+      language: repository.language,
+      stars: repository.stargazers_count,
+      forks: repository.forks_count,
+      updatedAt: repository.updated_at,
+      pushedAt: repository.pushed_at,
+    }))
+    .sort(
+      (left, right) =>
+        Date.parse(right.pushedAt || right.updatedAt) -
+        Date.parse(left.pushedAt || left.updatedAt)
+    )
 }
 
 const languageColors: Record<string, string> = {
@@ -33,12 +96,8 @@ export default function LiveProjects({ limit }: { limit?: number } = {}) {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/api/projects', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Projects API returned ${response.status}`)
-        return response.json() as Promise<{ projects: Project[] }>
-      })
-      .then((data) => setProjects(data.projects))
+    loadProjects(controller.signal)
+      .then(setProjects)
       .catch((reason: unknown) => {
         if (reason instanceof DOMException && reason.name === 'AbortError') return
         setError(true)

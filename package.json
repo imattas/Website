@@ -6,6 +6,7 @@
     "start": "vinext start",
     "dev": "next dev --webpack",
     "build": "vite build",
+    "build:github-pages": "node scripts/build-github-pages.mjs",
     "deploy:worker": "node scripts/deploy-worker.mjs",
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "eslint app components layouts scripts",

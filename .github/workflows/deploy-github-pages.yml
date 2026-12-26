@@ -29,7 +29,12 @@ jobs:
       - run: npm ci
       - uses: actions/configure-pages@v5
       - name: Set project site base path
-        run: echo "NEXT_BASE_PATH=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_ENV"
+        run: |
+          if [ -f public/CNAME ]; then
+            echo "NEXT_BASE_PATH=" >> "$GITHUB_ENV"
+          else
+            echo "NEXT_BASE_PATH=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_ENV"
+          fi
       - run: npm run build:github-pages
       - uses: actions/upload-pages-artifact@v3
         with:

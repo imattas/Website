@@ -59,21 +59,11 @@ const securityHeaders = [
  * @type {import('next/dist/next-server/server/config').NextConfig}
  **/
 export default () => {
-  const plugins = [
-    ...(process.env.GITHUB_PAGES === 'true' ? [] : [withContentlayer]),
-    withBundleAnalyzer,
-  ]
+  const plugins = [withContentlayer, withBundleAnalyzer]
   return plugins.reduce((acc, next) => next(acc), {
-    ...(process.env.GITHUB_PAGES === 'true' ? { output: 'export' } : {}),
-    ...(process.env.GITHUB_PAGES === 'true' && process.env.NEXT_BASE_PATH
-      ? { basePath: process.env.NEXT_BASE_PATH }
-      : {}),
     agentRules: false,
     reactStrictMode: true,
     trailingSlash: true,
-    ...(process.env.GITHUB_PAGES === 'true'
-      ? { typescript: { ignoreBuildErrors: true } }
-      : {}),
     pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
     images: {
       // The static Worker serves image files directly without a Next.js optimizer.

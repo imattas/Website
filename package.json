@@ -6,7 +6,6 @@
     "start": "vinext start",
     "dev": "next dev --webpack",
     "build": "vite build",
-    "build:github-pages": "node scripts/build-github-pages.mjs",
     "deploy:worker": "node scripts/deploy-worker.mjs",
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "eslint app components layouts scripts",
@@ -90,7 +89,7 @@
     "lint-staged": "^13.0.0",
     "prettier": "^3.0.0",
     "prettier-plugin-tailwindcss": "^0.4.1",
-    "typescript": "^5.9.3",
+    "typescript": "^5.1.3",
     "vite": "^8"
   },
   "resolutions": {

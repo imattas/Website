@@ -10,7 +10,7 @@ const siteMetadata = {
   siteUrl: 'https://ianmattas.com',
   siteLogo: '/static/images/portfolio-card.svg',
   image: '/static/images/portfolio-icon.svg',
-  socialBanner: '/static/images/twitter-card.png',
+  socialBanner: '/static/images/portfolio-card.svg',
   email: 'ian@mattas.net',
   github: 'https://github.com/imattas',
   twitter: '',
